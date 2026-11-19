@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm vercel-build",
+  "crons": [{ "path": "/api/cron/release-expired", "schedule": "*/5 * * * *" }],
+  "functions": {
+    "app/api/cron/release-expired/route.ts": { "maxDuration": 300 },
+    "app/api/webhooks/stripe/route.ts": { "maxDuration": 60 },
+    "app/api/webhooks/paypal/route.ts": { "maxDuration": 60 }
+  }
+}

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0"/>
+    <feComposite in2="SourceGraphic" operator="in"/>
+  </filter>
+    <filter id="mottle"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7"/><feColorMatrix type="luminanceToAlpha"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 0 1 1"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="bg-grain">
+  
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.12 0"/>
+    <feComposite in2="SourceGraphic" operator="in"/>
+  </filter>
+  </defs>
+<rect width="800" height="1000" fill="#181817"/>
+  <rect width="800" height="1000" fill="#B6AA98" opacity="0.2" filter="url(#bg-grain)"/>
+  <text x="400" y="560" text-anchor="middle" font-family="Impact, 'Arial Narrow', sans-serif" font-size="300" fill="none" stroke="#424241" stroke-width="4">VVRUE</text>
+  <ellipse cx="400" cy="900" rx="250" ry="26" fill="#000" opacity="0.45"/>
+  
+  <g transform="translate(110 150) scale(0.72)">
+    <path d="M 270 240 C 260 120, 330 70, 400 70 C 470 70, 540 120, 530 240 L 660 290 L 730 760 L 640 780 L 595 470 L 595 880 L 205 880 L 205 470 L 160 780 L 70 760 L 140 290 Z" fill="#3E4757" stroke="#2d333f" stroke-width="3"/>
+    
+    <path d="M 318 238 C 318 150, 482 150, 482 238 C 452 268, 348 268, 318 238 Z" fill="#2d333f"/>
+    <rect x="205" y="846" width="390" height="34" fill="#2d333f"/>
+    <path d="M 70 760 L 160 780 L 166 745 L 76 726 Z" fill="#2d333f"/>
+    <path d="M 730 760 L 640 780 L 634 745 L 724 726 Z" fill="#2d333f"/>
+    <path d="M 290 680 L 510 680 L 545 800 L 255 800 Z" fill="none" stroke-width="5" stroke="#2d333f"/>
+    <path d="M 372 262 L 366 400" stroke-width="5" stroke="#2d333f" fill="none"/>
+    <path d="M 428 262 L 434 400" stroke-width="5" stroke="#2d333f" fill="none"/>
+    <text x="470" y="420" text-anchor="middle" font-family="Impact, 'Arial Narrow', sans-serif" font-size="26" fill="#EDE5D6" opacity="0.82" letter-spacing="2">VVRUE</text>
+    <path d="M 270 240 C 260 120, 330 70, 400 70 C 470 70, 540 120, 530 240 L 660 290 L 730 760 L 640 780 L 595 470 L 595 880 L 205 880 L 205 470 L 160 780 L 70 760 L 140 290 Z" fill="#000" opacity="0.18" filter="url(#grain)"/>
+  </g>
+  
+  <g font-family="ui-monospace, Menlo, monospace" font-size="18" letter-spacing="3">
+    <rect x="305" y="32" width="190" height="40" fill="#EDE5D6"/>
+    <text x="321" y="58" fill="#181817">DEMO · VVRUE</text>
+  </g>
+  <text x="400" y="960" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="18" letter-spacing="6" fill="#B6AA98">LOOKBOOK — PROTOTYPE 001 HOODIE</text>
+</svg>

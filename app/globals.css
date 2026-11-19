@@ -1,0 +1,358 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* `.dark` on any wrapper inverts tokens for that subtree (editorial black sections, admin). */
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+ * Brand palette — raw values. Prefer semantic tokens (bg-background,
+ * text-muted-foreground, bg-highlight…) in components; use these for
+ * deliberate brand moments.
+ * ------------------------------------------------------------------------- */
+@theme {
+  --color-ink: #181817; /* Washed Black */
+  --color-ink-soft: #2a2927;
+  --color-cream: #ede5d6; /* Vintage Cream */
+  --color-cream-light: #f4efe6;
+  --color-cream-deep: #e3d9c6;
+  --color-olive: #777b63; /* Faded Olive */
+  --color-olive-ink: #55584a; /* AA-compliant olive for small text on cream */
+  --color-rust: #a44c32; /* Burnt Rust */
+  --color-rust-deep: #8a3e28;
+  --color-taupe: #b6aa98; /* Dusty Taupe */
+
+  --breakpoint-xs: 26rem;
+
+  --tracking-tightest: -0.04em;
+  /* Small caps labels: 0.14em keeps them airy without crowding at 13px. */
+  --tracking-label: 0.14em;
+
+  /* Readability floor for UI text (storefront and admin): the two smallest
+     steps sit 1px above Tailwind's defaults, with roomier line heights. */
+  --text-xs: 0.8125rem; /* 13px */
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem; /* 15px */
+  --text-sm--line-height: 1.55;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  /* `backwards`, not `both`: a filling transform animation would make the page
+     wrapper the containing block for position: fixed descendants (e.g. the
+     product page's mobile add bar). */
+  --animate-page-enter: page-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-hero-settle: hero-settle 1800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* Entrance for text that follows a headline (eyebrows, sublines, CTAs).
+     Stagger with `[animation-delay:…]`; `backwards` holds the start state
+     only during the delay. */
+  --animate-rise: rise 600ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+
+  /* Never starts fully transparent, so it doesn't delay Largest Contentful Paint. */
+  @keyframes page-enter {
+    from {
+      opacity: 0.6;
+      transform: translate3d(0, 6px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Hero media eases in from a slight zoom; transform-only so LCP isn't delayed. */
+  @keyframes hero-settle {
+    from {
+      transform: scale(1.06);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* A line that draws down and fades, then rests (hero scroll cue). */
+  @keyframes scroll-cue {
+    0% {
+      transform: scaleY(0);
+      opacity: 1;
+    }
+    45% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    75%,
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+}
+
+/* Semantic tokens consumed by shadcn/ui and our components. */
+@theme inline {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anton), "Arial Narrow", Impact, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-display);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Light: Vintage Cream paper with Washed Black ink. */
+:root {
+  --radius: 0.125rem;
+
+  --background: var(--color-cream);
+  --foreground: var(--color-ink);
+  --card: var(--color-cream-light);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-cream-light);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-ink);
+  --primary-foreground: var(--color-cream);
+  --secondary: var(--color-cream-deep);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-cream-deep);
+  --muted-foreground: var(--color-olive-ink);
+  --accent: var(--color-cream-deep);
+  --accent-foreground: var(--color-ink);
+  --highlight: var(--color-rust);
+  --highlight-foreground: var(--color-cream);
+  --destructive: #8f2318;
+  --success: #4a5332;
+  --warning: #84560f;
+  --info: #34505c;
+  --border: #cdbfa9;
+  --input: #7f7564;
+  --ring: var(--color-rust);
+
+  --chart-1: var(--color-ink);
+  --chart-2: var(--color-rust);
+  --chart-3: var(--color-olive);
+  --chart-4: var(--color-taupe);
+  --chart-5: #34505c;
+
+  --sidebar: var(--color-cream-light);
+  --sidebar-foreground: var(--color-ink);
+  --sidebar-primary: var(--color-ink);
+  --sidebar-primary-foreground: var(--color-cream);
+  --sidebar-accent: var(--color-cream-deep);
+  --sidebar-accent-foreground: var(--color-ink);
+  --sidebar-border: #cdbfa9;
+  --sidebar-ring: var(--color-rust);
+
+  /* Static film-grain texture (no animation, no compositing cost). */
+  --texture-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.09 0 0 0 0 0.09 0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+
+  color-scheme: light;
+}
+
+/* Inverted: Washed Black with Cream type. */
+.dark {
+  --background: var(--color-ink);
+  --foreground: var(--color-cream);
+  --card: #201f1e;
+  --card-foreground: var(--color-cream);
+  --popover: #201f1e;
+  --popover-foreground: var(--color-cream);
+  --primary: var(--color-cream);
+  --primary-foreground: var(--color-ink);
+  --secondary: var(--color-ink-soft);
+  --secondary-foreground: var(--color-cream);
+  --muted: var(--color-ink-soft);
+  --muted-foreground: var(--color-taupe);
+  --accent: var(--color-ink-soft);
+  --accent-foreground: var(--color-cream);
+  --highlight: var(--color-rust);
+  --highlight-foreground: var(--color-cream);
+  --destructive: #e0735d;
+  --success: #a7b07f;
+  --warning: #d9a654;
+  --info: #8fb0bd;
+  --border: #3a3936;
+  --input: #6e685d;
+  --ring: #d0704f;
+
+  --chart-1: var(--color-cream);
+  --chart-2: #d0704f;
+  --chart-3: #a7ab8f;
+  --chart-4: var(--color-taupe);
+  --chart-5: #8fb0bd;
+
+  --sidebar: #1f1e1d;
+  --sidebar-foreground: var(--color-cream);
+  --sidebar-primary: var(--color-cream);
+  --sidebar-primary-foreground: var(--color-ink);
+  --sidebar-accent: var(--color-ink-soft);
+  --sidebar-accent-foreground: var(--color-cream);
+  --sidebar-border: #3a3936;
+  --sidebar-ring: #d0704f;
+
+  --texture-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.9 0 0 0 0 0.84 0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply scroll-smooth font-sans;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    /* Controls give their own pressed/hover feedback; no grey flash on tap. */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    background-image: var(--texture-grain);
+    /* Landscape notches (viewport-fit=cover). */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .dark {
+    @apply bg-background text-foreground;
+    background-image: var(--texture-grain);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  ::selection {
+    @apply bg-highlight text-highlight-foreground;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* Small uppercase mono label — navigation, sizes, SKUs, section kickers. 13px. */
+  .eyebrow {
+    @apply font-mono text-[0.8125rem] leading-snug font-medium tracking-label uppercase;
+  }
+
+  /* Condensed poster headline. */
+  .display {
+    @apply font-display leading-[0.88] tracking-[-0.01em] uppercase;
+  }
+}
+
+/* Smooth open/close for <details class="disclosure"> where the browser supports it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    details.disclosure {
+      interpolate-size: allow-keywords;
+    }
+
+    details.disclosure::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size 260ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+        content-visibility 260ms allow-discrete;
+    }
+
+    details.disclosure[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+/* Honour reduced-motion preferences globally (Motion components also opt in via MotionConfig). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0"/>
+    <feComposite in2="SourceGraphic" operator="in"/>
+  </filter>
+    <filter id="mottle"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7"/><feColorMatrix type="luminanceToAlpha"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 0 1 1"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="bg-grain">
+  
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.12 0"/>
+    <feComposite in2="SourceGraphic" operator="in"/>
+  </filter>
+  </defs>
+<rect width="800" height="1000" fill="#2B2A28"/>
+  <rect width="800" height="1000" fill="#000" opacity="0.35" filter="url(#grain)"/>
+  <path d="M 0 640 C 200 610, 600 670, 800 630" stroke="#1e1d1c" stroke-width="5" stroke-dasharray="14 10" fill="none"/>
+  <path d="M 0 668 C 200 638, 600 698, 800 658" stroke="#1e1d1c" stroke-width="5" stroke-dasharray="14 10" fill="none"/>
+  <g transform="rotate(-4 400 420)">
+    <rect x="290" y="330" width="220" height="150" fill="#EDE5D6" stroke="#181817" stroke-width="3"/>
+    <text x="400" y="410" text-anchor="middle" font-family="Impact, 'Arial Narrow', sans-serif" font-size="58" fill="#181817">VVRUE</text>
+    <text x="400" y="455" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="16" letter-spacing="4" fill="#A44C32">260 GSM</text>
+  </g>
+  
+  <g font-family="ui-monospace, Menlo, monospace" font-size="18" letter-spacing="3">
+    <rect x="305" y="32" width="190" height="40" fill="#181817"/>
+    <text x="321" y="58" fill="#EDE5D6">DEMO · VVRUE</text>
+  </g>
+  <text x="400" y="930" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="18" letter-spacing="6" fill="#EDE5D6">DETAIL — GARMENT DYED, SILICONE SOFTENED</text>
+</svg>

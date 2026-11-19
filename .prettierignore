@@ -1,0 +1,8 @@
+.next
+node_modules
+pnpm-lock.yaml
+lib/generated
+components/ui
+playwright-report
+test-results
+coverage
