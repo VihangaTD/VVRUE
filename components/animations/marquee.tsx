@@ -1,3 +1,4 @@
+import { MarqueeTrack } from "@/components/animations/gsap/marquee-track";
 import { cn } from "@/lib/utils";
 
 type MarqueeProps = {
@@ -15,9 +16,10 @@ type MarqueeProps = {
 };
 
 /**
- * Infinite ticker built with CSS only (no JS, works as a Server Component).
- * The duplicated track is hidden from assistive tech, the loop pauses on
- * hover/focus, and it stops entirely when reduced motion is requested.
+ * Infinite ticker. Server-rendered with a CSS loop; `MarqueeTrack` hands it
+ * to GSAP after hydration (scroll-velocity boost, eased hover stop, paused
+ * off screen). The duplicated track is hidden from assistive tech, the loop
+ * pauses on hover/focus, and it stops entirely when reduced motion is requested.
  */
 export function Marquee({
   items,
@@ -58,15 +60,14 @@ export function Marquee({
       )}
       style={{ "--marquee-duration": `${duration}s` } as React.CSSProperties}
     >
-      <div
-        className={cn(
-          "flex w-max animate-marquee group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-reduce:animate-none",
-          reverse && "[animation-direction:reverse]",
-        )}
+      <MarqueeTrack
+        duration={duration}
+        reverse={reverse}
+        className="group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused]"
       >
         {track(false)}
         {track(true)}
-      </div>
+      </MarqueeTrack>
     </div>
   );
 }

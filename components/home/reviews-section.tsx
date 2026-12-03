@@ -2,6 +2,7 @@ import { BadgeCheck } from "lucide-react";
 import Link from "next/link";
 
 import { StaggerGroup, StaggerItem } from "@/components/animations/stagger";
+import { RevealScope } from "@/components/animations/gsap/reveal-scope";
 import { SectionHeader } from "@/components/home/section-header";
 import { Container } from "@/components/shared/container";
 import { StarRating } from "@/components/shared/star-rating";
@@ -19,7 +20,11 @@ type ReviewsSectionProps = Extract<ResolvedSection, { kind: "reviews" }>;
 export function ReviewsSection({ id, heading, reviews, summary, demoMode }: ReviewsSectionProps) {
   const titleId = `section-${id}`;
   return (
-    <section aria-labelledby={titleId} className="border-t border-border py-16 sm:py-24">
+    <RevealScope
+      as="section"
+      aria-labelledby={titleId}
+      className="border-t border-border py-16 sm:py-24"
+    >
       <Container>
         <SectionHeader
           id={titleId}
@@ -78,6 +83,6 @@ export function ReviewsSection({ id, heading, reviews, summary, demoMode }: Revi
           ))}
         </StaggerGroup>
       </Container>
-    </section>
+    </RevealScope>
   );
 }

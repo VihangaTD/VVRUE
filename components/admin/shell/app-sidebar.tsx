@@ -59,8 +59,10 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         {adminNavGroups.map((group) => (
-          <SidebarGroup key={group.label} className="py-1">
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+          <SidebarGroup key={group.label} className="py-1.5">
+            <SidebarGroupLabel className="font-mono text-[0.75rem] tracking-label text-sidebar-foreground/60 uppercase">
+              {group.label}
+            </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.items.map((item) => {
@@ -72,6 +74,7 @@ export function AppSidebar() {
                         asChild
                         isActive={active}
                         tooltip={item.ready ? item.title : `${item.title} (coming soon)`}
+                        className="relative h-9 text-sm transition-[width,height,padding,background-color,color] duration-150 before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:scale-y-0 before:bg-highlight before:transition-transform before:duration-200 data-active:before:scale-y-100"
                       >
                         <Link
                           href={item.href}
@@ -98,7 +101,7 @@ export function AppSidebar() {
       <SidebarFooter className="border-t border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="View storefront">
+            <SidebarMenuButton asChild tooltip="View storefront" className="h-9 text-sm">
               <Link href="/" target="_blank" rel="noopener">
                 <ExternalLink aria-hidden="true" strokeWidth={1.75} />
                 <span>View storefront</span>

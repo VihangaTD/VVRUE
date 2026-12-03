@@ -1,10 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import { ImageReveal } from "@/components/animations/image-reveal";
-import { Reveal } from "@/components/animations/reveal";
-import { StaggerGroup, StaggerItem } from "@/components/animations/stagger";
-import { TextReveal } from "@/components/animations/text-reveal";
+import { RevealScope } from "@/components/animations/gsap/reveal-scope";
+import { SplitText } from "@/components/animations/gsap/split-text";
 import { Container } from "@/components/shared/container";
 import { MediaImage } from "@/components/shared/media-image";
 import { Button } from "@/components/ui/button";
@@ -23,23 +21,26 @@ function EditorialImage({
   sizes: string;
 }) {
   return (
-    <ImageReveal className={className}>
-      <MediaImage
-        src={media.url}
-        alt={media.alt}
-        width={media.width}
-        height={media.height}
-        sizes={sizes}
-        className="size-full object-cover"
-      />
-    </ImageReveal>
+    <div data-reveal="image" className={cn("relative overflow-hidden", className)}>
+      <div data-reveal-inner className="size-full">
+        <MediaImage
+          src={media.url}
+          alt={media.alt}
+          width={media.width}
+          height={media.height}
+          sizes={sizes}
+          className="size-full object-cover"
+        />
+      </div>
+    </div>
   );
 }
 
 /**
  * Editorial storytelling. `statement` is the brand-philosophy layout: a
  * large manifesto, a portrait image, and numbered principles. Other layouts
- * pair copy with an image on either side.
+ * pair copy with an image on either side. Reveals are GSAP (`RevealScope`):
+ * masked headline, image wipe, then the copy and principles in sequence.
  */
 export function EditorialSection({
   id,
@@ -63,28 +64,42 @@ export function EditorialSection({
 
   if (layout === "statement") {
     return (
-      <section
+      <RevealScope
+        as="section"
         aria-labelledby={titleId}
         className={cn("py-20 sm:py-32", theme === "dark" && "dark")}
       >
         <Container>
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="space-y-8 lg:col-span-7">
-              <p className="eyebrow text-muted-foreground">Philosophy</p>
-              <TextReveal
+              <p
+                data-reveal="fade"
+                className="eyebrow flex items-center gap-3 text-muted-foreground"
+              >
+                <span aria-hidden="true" className="h-px w-8 bg-highlight" />
+                Philosophy
+              </p>
+              <h2
                 id={titleId}
-                text={heading}
-                as="h2"
+                data-reveal="split"
                 className="display text-[clamp(3.5rem,11vw,9rem)]"
-              />
+              >
+                <SplitText text={heading} />
+              </h2>
               {body ? (
-                <Reveal>
-                  <p className="max-w-2xl font-serif text-[clamp(1.5rem,3.2vw,2.5rem)] leading-[1.2] italic">
-                    {body}
-                  </p>
-                </Reveal>
+                <p
+                  data-reveal="fade"
+                  data-reveal-delay="0.2"
+                  className="max-w-2xl font-serif text-[clamp(1.5rem,3.2vw,2.5rem)] leading-[1.2] italic"
+                >
+                  {body}
+                </p>
               ) : null}
-              {ctaButton}
+              {ctaButton ? (
+                <div data-reveal="fade" data-reveal-delay="0.3">
+                  {ctaButton}
+                </div>
+              ) : null}
             </div>
             {media ? (
               <EditorialImage
@@ -95,9 +110,12 @@ export function EditorialSection({
             ) : null}
           </div>
           {points.length > 0 ? (
-            <StaggerGroup className="mt-16 grid gap-px border-y border-border bg-border sm:mt-24 md:grid-cols-3">
+            <ul
+              data-reveal="stagger"
+              className="mt-16 grid gap-px border-y border-border bg-border sm:mt-24 md:grid-cols-3"
+            >
               {points.map((point, index) => (
-                <StaggerItem key={point.title} className="bg-background p-6 sm:p-8">
+                <li key={point.title} className="bg-background p-6 sm:p-8">
                   <p className="font-mono text-xs text-highlight">
                     {String(index + 1).padStart(2, "0")}
                   </p>
@@ -105,18 +123,22 @@ export function EditorialSection({
                   <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
                     {point.body}
                   </p>
-                </StaggerItem>
+                </li>
               ))}
-            </StaggerGroup>
+            </ul>
           ) : null}
         </Container>
-      </section>
+      </RevealScope>
     );
   }
 
   const imageRight = layout === "image-right";
   return (
-    <section aria-labelledby={titleId} className={cn("py-16 sm:py-24", theme === "dark" && "dark")}>
+    <RevealScope
+      as="section"
+      aria-labelledby={titleId}
+      className={cn("py-16 sm:py-24", theme === "dark" && "dark")}
+    >
       <Container>
         <div
           className={cn(
@@ -136,19 +158,26 @@ export function EditorialSection({
             />
           ) : null}
           <div className="space-y-6">
-            <TextReveal
-              id={titleId}
-              text={heading}
-              as="h2"
-              className="display text-[clamp(3rem,8vw,6rem)]"
-            />
+            <h2 id={titleId} data-reveal="split" className="display text-[clamp(3rem,8vw,6rem)]">
+              <SplitText text={heading} />
+            </h2>
             {body ? (
-              <p className="max-w-md text-base leading-relaxed text-muted-foreground">{body}</p>
+              <p
+                data-reveal="fade"
+                data-reveal-delay="0.15"
+                className="max-w-md text-base leading-relaxed text-muted-foreground sm:text-[1.0625rem]"
+              >
+                {body}
+              </p>
             ) : null}
-            {ctaButton}
+            {ctaButton ? (
+              <div data-reveal="fade" data-reveal-delay="0.25">
+                {ctaButton}
+              </div>
+            ) : null}
           </div>
         </div>
       </Container>
-    </section>
+    </RevealScope>
   );
 }

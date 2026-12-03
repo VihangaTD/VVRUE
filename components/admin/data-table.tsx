@@ -47,7 +47,7 @@ export function DataTable<T extends RowData>({
       {mobileCard ? (
         <ul className="space-y-2 md:hidden" aria-label={caption}>
           {data.map((row) => (
-            <li key={getRowId(row)} className="border border-border bg-card p-3">
+            <li key={getRowId(row)} className="border border-border bg-card p-4">
               {mobileCard(row)}
             </li>
           ))}
@@ -63,11 +63,11 @@ export function DataTable<T extends RowData>({
           <caption className="sr-only">{caption}</caption>
           <TableHeader>
             {table.getHeaderGroups().map((group) => (
-              <TableRow key={group.id} className="hover:bg-transparent">
+              <TableRow key={group.id} className="bg-muted/45 hover:bg-muted/45">
                 {group.headers.map((header) => (
                   <TableHead
                     key={header.id}
-                    className="h-10 text-xs font-medium whitespace-nowrap text-muted-foreground"
+                    className="h-10 px-3 text-xs font-medium whitespace-nowrap text-muted-foreground"
                   >
                     {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                   </TableHead>
@@ -79,7 +79,7 @@ export function DataTable<T extends RowData>({
             {table.getRowModel().rows.map((row) => (
               <TableRow key={row.id}>
                 {row.getAllCells().map((cell) => (
-                  <TableCell key={cell.id} className="py-2.5 text-sm">
+                  <TableCell key={cell.id} className="px-3 py-3 text-sm">
                     <table.FlexRender cell={cell} />
                   </TableCell>
                 ))}

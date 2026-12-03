@@ -1,6 +1,7 @@
 "use client";
 
 import { Heart } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { useWishlist, useWishlistHydrated } from "@/lib/stores/wishlist-store";
@@ -19,6 +20,8 @@ export function WishlistButton({
   const hydrated = useWishlistHydrated();
   const saved = useWishlist((state) => hydrated && state.ids.includes(productId));
   const toggle = useWishlist((state) => state.toggle);
+  // Bumped on each click; re-keys the icon so the pop replays.
+  const [clicks, setClicks] = useState(0);
 
   return (
     <button
@@ -29,6 +32,7 @@ export function WishlistButton({
         event.preventDefault();
         event.stopPropagation();
         const nowSaved = toggle(productId);
+        setClicks((count) => count + 1);
         toast(nowSaved ? "Saved to wishlist" : "Removed from wishlist", {
           description: productName,
         });
@@ -40,10 +44,12 @@ export function WishlistButton({
       )}
     >
       <Heart
+        key={clicks}
         aria-hidden="true"
         className={cn(
           "size-[1.1rem] transition-transform duration-200",
           saved && "scale-110 fill-current",
+          saved && clicks > 0 && "motion-safe:animate-heart-pop",
         )}
       />
     </button>
