@@ -47,6 +47,54 @@ test.describe("storefront foundation", () => {
 });
 
 test.describe("navigation", () => {
+  test("navigating from the bottom of a page opens the next page at the top", async ({ page }) => {
+    await page.goto("/");
+    const footer = page.getByRole("contentinfo");
+    // Jump to the very bottom, as a shopper reaching the footer would
+    // ("instant": the page's scroll-smooth would otherwise animate it).
+    const toBottom = () =>
+      page.evaluate(() =>
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
+      );
+    await toBottom();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+
+    // Lands at the top and stays there (nothing restores the old position).
+    const expectAtTop = async () => {
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      await page.waitForTimeout(600);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    };
+
+    // A footer link to a short page, then one to a long page.
+    await footer.getByRole("link", { name: "About", exact: true }).click();
+    await expect(page).toHaveURL(/\/pages\/about$/);
+    await expectAtTop();
+
+    // Note the position at the moment of the click: click() may nudge the
+    // link into view first, so a reading taken beforehand can be off.
+    await toBottom();
+    await page.evaluate(() => {
+      document.addEventListener(
+        "click",
+        () => document.documentElement.setAttribute("data-test-left-at", String(window.scrollY)),
+        { capture: true, once: true },
+      );
+    });
+    await footer.getByRole("link", { name: "Shop all", exact: true }).click();
+    await expect(page).toHaveURL(/\/shop$/);
+    await expectAtTop();
+    const leftAt = Number(await page.locator("html").getAttribute("data-test-left-at"));
+    expect(leftAt).toBeGreaterThan(0);
+
+    // Back returns to where the shopper was, not to the top.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/pages\/about$/);
+    await expect
+      .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - leftAt))
+      .toBeLessThanOrEqual(4);
+  });
+
   test("desktop shows the main nav inline", async ({ page, isMobile }) => {
     test.skip(isMobile, "Desktop-only layout");
     await page.goto("/");
