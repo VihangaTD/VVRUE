@@ -30,6 +30,26 @@ test.describe("homepage", () => {
     await expect(page.getByText("Vintage spirit. Modern uniform.")).toBeVisible();
   });
 
+  test("hero headline words finish their entrance on screen", async ({ page }) => {
+    await page.goto("/");
+    // The accessible name comes from screen-reader text, so check the visible
+    // (animated) words separately: each must come to rest inside its mask.
+    const words = page.locator('[data-hero="title"] [data-split]');
+    await expect(words.first()).toBeAttached();
+    await expect
+      .poll(
+        () =>
+          words.evaluateAll((elements) =>
+            elements.every((element) => {
+              const matrix = new DOMMatrix(getComputedStyle(element).transform);
+              return Math.abs(matrix.m42) < 1;
+            }),
+          ),
+        { timeout: 10_000 },
+      )
+      .toBe(true);
+  });
+
   test("hero CTAs navigate to the category pages", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Shop T-Shirts", exact: true }).click();

@@ -81,6 +81,22 @@
     }
   }
 
+  /* Wishlist heart: a quick overshoot when it's saved by a click. Animates the
+     `scale` property (what Tailwind's scale-* uses), ending on scale-110. */
+  --animate-heart-pop: heart-pop 420ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes heart-pop {
+    0% {
+      scale: 1;
+    }
+    35% {
+      scale: 1.35;
+    }
+    100% {
+      scale: 1.1;
+    }
+  }
+
   /* A line that draws down and fades, then rests (hero scroll cue). */
   @keyframes scroll-cue {
     0% {
@@ -340,6 +356,27 @@
       block-size: auto;
     }
   }
+}
+
+/* GSAP start states that must exist before hydration (above-the-fold only;
+   scroll reveals set theirs on the client). Motion-OK visitors only, and the
+   hero's <noscript> rule undoes them without JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero="title"] [data-split] {
+    transform: translate3d(0, 110%, 0);
+  }
+
+  [data-hero="eyebrow"],
+  [data-hero="sub"],
+  [data-hero="cta"],
+  [data-hero="cue"] {
+    opacity: 0;
+  }
+}
+
+/* Once GSAP drives a marquee, its CSS fallback loop stops. */
+[data-marquee-track][data-gsap] {
+  animation: none;
 }
 
 /* Honour reduced-motion preferences globally (Motion components also opt in via MotionConfig). */

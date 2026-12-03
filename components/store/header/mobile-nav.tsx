@@ -8,6 +8,7 @@ import { Dialog } from "radix-ui";
 import { Suspense, useRef, useState } from "react";
 
 import { DRAWER_TRANSITION, EASE_OUT_EXPO, SCRIM_TRANSITION } from "@/components/animations/easing";
+import { EASE, MEDIA, gsap, useGSAP } from "@/components/animations/gsap/core";
 import { BrandLogo } from "@/components/shared/logo";
 import { BRAND } from "@/lib/brand";
 import { MediaImage } from "@/components/shared/media-image";
@@ -18,6 +19,63 @@ const panelTransition = { duration: 0.26, ease: EASE_OUT_EXPO };
 
 const rowClass =
   "display flex w-full items-center justify-between gap-4 py-2.5 text-left text-[2.5rem] leading-none transition-colors hover:text-highlight focus-visible:text-highlight focus-visible:outline-none aria-[current=page]:text-highlight";
+
+/**
+ * Contents timeline for one menu level, played each time the level mounts:
+ * display rows rise out of their masks, collection tiles wipe up, then the
+ * small links fade in. The drawer itself slides with Motion (it owns mount
+ * and exit), so GSAP and Motion never animate the same element. Reduced
+ * motion: everything is simply there.
+ */
+function MenuLevel({
+  as: Tag = "div",
+  children,
+  ...props
+}: React.HTMLAttributes<HTMLElement> & {
+  as?: "div" | "nav";
+  children: React.ReactNode;
+  inert?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MEDIA.motionOK, () => {
+        const q = gsap.utils.selector(ref);
+        gsap
+          .timeline({ defaults: { ease: EASE }, delay: 0.1 })
+          .fromTo(
+            q("[data-menu-row]"),
+            { yPercent: 105 },
+            { yPercent: 0, duration: 0.85, stagger: 0.045 },
+          )
+          .fromTo(
+            q("[data-menu-tile]"),
+            { clipPath: "inset(100% 0% 0% 0%)" },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              duration: 0.9,
+              stagger: 0.08,
+              clearProps: "clipPath",
+            },
+            0.2,
+          )
+          .fromTo(
+            q("[data-menu-fade]"),
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.6, stagger: 0.03, clearProps: "transform" },
+            0.28,
+          );
+      });
+    },
+    { scope: ref },
+  );
+  return (
+    <Tag ref={ref} {...props}>
+      {children}
+    </Tag>
+  );
+}
 
 /**
  * Near-full-height navigation drawer for < lg screens. Items with children
@@ -135,7 +193,8 @@ function MobileNavMenu({
 
                 <div className="relative flex-1 overflow-hidden">
                   {/* Level 1 */}
-                  <nav
+                  <MenuLevel
+                    as="nav"
                     aria-label="Mobile"
                     // `inert` blocks focus and input; aria-hidden also takes the
                     // covered level out of the accessibility tree for every tool.
@@ -144,20 +203,13 @@ function MobileNavMenu({
                     className="absolute inset-0 overflow-y-auto overscroll-contain px-5 py-6"
                   >
                     <ul>
-                      {items.map((item, index) => (
-                        <m.li
-                          key={item.label}
-                          initial={{ opacity: 0, x: -12 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{
-                            duration: 0.28,
-                            delay: 0.06 + index * 0.03,
-                            ease: EASE_OUT_EXPO,
-                          }}
-                        >
+                      {items.map((item) => (
+                        // The row rises inside this clipping mask.
+                        <li key={item.label} className="overflow-hidden">
                           {item.children.length > 0 ? (
                             <button
                               type="button"
+                              data-menu-row
                               className={rowClass}
                               aria-haspopup="true"
                               aria-expanded={activeLabel === item.label}
@@ -169,6 +221,7 @@ function MobileNavMenu({
                           ) : (
                             <Link
                               href={item.href}
+                              data-menu-row
                               className={rowClass}
                               aria-current={isCurrent(item.href)}
                               onClick={() => handleOpenChange(false)}
@@ -176,24 +229,14 @@ function MobileNavMenu({
                               {item.label}
                             </Link>
                           )}
-                        </m.li>
+                        </li>
                       ))}
                     </ul>
 
                     {collections.length > 0 ? (
-                      <m.ul
-                        aria-label="Featured collections"
-                        className="mt-8 grid grid-cols-2 gap-2"
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{
-                          duration: 0.4,
-                          delay: 0.1 + items.length * 0.03,
-                          ease: EASE_OUT_EXPO,
-                        }}
-                      >
+                      <ul aria-label="Featured collections" className="mt-8 grid grid-cols-2 gap-2">
                         {collections.slice(0, 2).map((collection) => (
-                          <li key={collection.slug}>
+                          <li key={collection.slug} data-menu-tile>
                             <Link
                               href={`/collections/${collection.slug}`}
                               onClick={() => handleOpenChange(false)}
@@ -214,13 +257,13 @@ function MobileNavMenu({
                             </Link>
                           </li>
                         ))}
-                      </m.ul>
+                      </ul>
                     ) : null}
 
                     {secondary.length > 0 ? (
                       <ul className="mt-8 grid grid-cols-2 gap-x-4 border-t border-border pt-5">
                         {secondary.map((item) => (
-                          <li key={item.href}>
+                          <li key={item.href} data-menu-fade>
                             <Link
                               href={item.href}
                               onClick={() => handleOpenChange(false)}
@@ -232,7 +275,7 @@ function MobileNavMenu({
                         ))}
                       </ul>
                     ) : null}
-                  </nav>
+                  </MenuLevel>
 
                   {/* Level 2 */}
                   <AnimatePresence>
@@ -245,60 +288,67 @@ function MobileNavMenu({
                         exit={{ x: "100%" }}
                         transition={panelTransition}
                       >
-                        <button
-                          ref={backRef}
-                          type="button"
-                          onClick={closePanel}
-                          className="eyebrow -ml-1 inline-flex h-11 items-center gap-2 px-1 text-muted-foreground transition-colors hover:text-foreground"
-                        >
-                          <ArrowLeft aria-hidden="true" className="size-4" />
-                          Back
-                        </button>
-                        <p className="eyebrow mt-4 mb-2 text-highlight">{active.label}</p>
-                        <ul aria-label={active.label}>
-                          {active.children.map((child) => (
-                            <li key={child.href + child.label}>
-                              <Link
-                                href={child.href}
-                                className={rowClass}
-                                aria-current={isCurrent(child.href)}
-                                onClick={() => handleOpenChange(false)}
-                              >
-                                {child.label}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                        <Link
-                          href={active.href}
-                          onClick={() => handleOpenChange(false)}
-                          className="eyebrow mt-6 inline-flex h-11 items-center gap-2 transition-colors hover:text-highlight"
-                        >
-                          View all {active.label.toLowerCase()}
-                          <ArrowRight aria-hidden="true" className="size-3.5" />
-                        </Link>
-
-                        {collections[0] ? (
-                          <Link
-                            href={`/collections/${collections[0].slug}`}
-                            onClick={() => handleOpenChange(false)}
-                            className="dark group/tile relative mt-8 block overflow-hidden bg-background"
+                        <MenuLevel>
+                          <button
+                            ref={backRef}
+                            type="button"
+                            onClick={closePanel}
+                            className="eyebrow -ml-1 inline-flex h-11 items-center gap-2 px-1 text-muted-foreground transition-colors hover:text-foreground"
                           >
-                            {collections[0].image ? (
-                              <MediaImage
-                                src={collections[0].image.url}
-                                alt=""
-                                width={collections[0].image.width}
-                                height={collections[0].image.height}
-                                sizes="26rem"
-                                className="aspect-[16/10] w-full object-cover opacity-90"
-                              />
-                            ) : null}
-                            <span className="display absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 to-transparent px-4 pt-8 pb-3 text-2xl text-foreground">
-                              {collections[0].name}
-                            </span>
+                            <ArrowLeft aria-hidden="true" className="size-4" />
+                            Back
+                          </button>
+                          <p data-menu-fade className="eyebrow mt-4 mb-2 text-highlight">
+                            {active.label}
+                          </p>
+                          <ul aria-label={active.label}>
+                            {active.children.map((child) => (
+                              <li key={child.href + child.label} className="overflow-hidden">
+                                <Link
+                                  href={child.href}
+                                  data-menu-row
+                                  className={rowClass}
+                                  aria-current={isCurrent(child.href)}
+                                  onClick={() => handleOpenChange(false)}
+                                >
+                                  {child.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                          <Link
+                            href={active.href}
+                            onClick={() => handleOpenChange(false)}
+                            data-menu-fade
+                            className="eyebrow mt-6 inline-flex h-11 items-center gap-2 transition-colors hover:text-highlight"
+                          >
+                            View all {active.label.toLowerCase()}
+                            <ArrowRight aria-hidden="true" className="size-3.5" />
                           </Link>
-                        ) : null}
+
+                          {collections[0] ? (
+                            <Link
+                              href={`/collections/${collections[0].slug}`}
+                              onClick={() => handleOpenChange(false)}
+                              data-menu-tile
+                              className="dark group/tile relative mt-8 block overflow-hidden bg-background"
+                            >
+                              {collections[0].image ? (
+                                <MediaImage
+                                  src={collections[0].image.url}
+                                  alt=""
+                                  width={collections[0].image.width}
+                                  height={collections[0].image.height}
+                                  sizes="26rem"
+                                  className="aspect-[16/10] w-full object-cover opacity-90"
+                                />
+                              ) : null}
+                              <span className="display absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 to-transparent px-4 pt-8 pb-3 text-2xl text-foreground">
+                                {collections[0].name}
+                              </span>
+                            </Link>
+                          ) : null}
+                        </MenuLevel>
                       </m.div>
                     ) : null}
                   </AnimatePresence>

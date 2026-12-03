@@ -3,6 +3,7 @@ import { Anton, Archivo, Instrument_Serif, JetBrains_Mono } from "next/font/goog
 
 import { BRAND_LOGOS } from "@/lib/brand";
 import { MotionProvider } from "@/components/animations/motion-provider";
+import { RouteScrollReset } from "@/components/shared/route-scroll-reset";
 import { Toaster } from "@/components/ui/sonner";
 import { siteConfig } from "@/lib/site-config";
 import { getSiteIdentity } from "@/lib/storefront/identity";
@@ -94,6 +95,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // Next.js 16 no longer pauses `scroll-smooth` during navigation; this
+      // opts back in, so route changes jump instead of gliding.
+      data-scroll-behavior="smooth"
       className={cn(
         archivo.variable,
         anton.variable,
@@ -104,6 +108,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <MotionProvider>{children}</MotionProvider>
+        <RouteScrollReset />
         {/* Lifted above the sticky save/publish bars so toasts never cover their buttons. */}
         <Toaster position="bottom-right" offset={{ bottom: 88 }} mobileOffset={{ bottom: 88 }} />
       </body>

@@ -1,6 +1,8 @@
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 
+import { RevealScope } from "@/components/animations/gsap/reveal-scope";
+import { SplitText } from "@/components/animations/gsap/split-text";
 import { Container } from "@/components/shared/container";
 import { StoreLogo } from "@/components/shared/logo";
 import type { ChromeNavItem, StoreChrome } from "@/lib/storefront/chrome";
@@ -26,12 +28,12 @@ function FooterColumn({ title, links }: { title: string; links: ChromeNavItem[] 
   return (
     <nav aria-label={title}>
       <h2 className="eyebrow mb-4 text-muted-foreground">{title}</h2>
-      <ul className="space-y-0.5">
+      <ul className="space-y-1">
         {links.map((link) => (
           <li key={link.href + link.label}>
             <Link
               href={link.href}
-              className="inline-block py-1.5 text-base transition-colors hover:text-highlight"
+              className="inline-block py-1.5 text-base leading-snug text-foreground/90 underline-offset-4 transition-colors hover:text-highlight hover:underline"
               {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
             >
               {link.label}
@@ -47,12 +49,18 @@ export async function SiteFooter({ chrome }: { chrome: StoreChrome }) {
   const year = await getCopyrightYear();
 
   return (
-    <footer className="dark mt-auto border-t border-border pb-[env(safe-area-inset-bottom)]">
+    <RevealScope
+      as="footer"
+      className="dark mt-auto border-t border-border pb-[env(safe-area-inset-bottom)]"
+    >
       {/* Two link columns side by side from the smallest phones up. */}
-      <Container className="grid grid-cols-2 gap-x-6 gap-y-10 py-14 sm:gap-12 sm:py-16 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr] lg:py-20">
+      <Container
+        data-reveal="stagger"
+        className="grid grid-cols-2 gap-x-6 gap-y-10 py-14 sm:gap-12 sm:py-16 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr] lg:py-20"
+      >
         <div className="col-span-2 space-y-5 lg:col-span-1">
           <StoreLogo logo={chrome.logo} className="h-9" title={chrome.storeName} onDark />
-          <p className="max-w-xs font-serif text-2xl leading-tight italic">
+          <p className="max-w-xs font-serif text-2xl leading-tight text-foreground/90 italic">
             {chrome.footerCopy.tagline}
           </p>
         </div>
@@ -78,10 +86,15 @@ export async function SiteFooter({ chrome }: { chrome: StoreChrome }) {
         </Container>
       ) : null}
 
-      {/* Oversized sign-off wordmark: decorative, clipped to the page width. */}
+      {/* Oversized sign-off wordmark: decorative, clipped to the page width.
+          Letters rise out of their masks on scroll (GSAP); the type fades
+          toward the baseline like a worn print. */}
       <div aria-hidden="true" className="overflow-hidden border-t border-border">
-        <p className="display py-[0.08em] text-center text-[22vw] leading-none text-foreground/[0.06] select-none lg:text-[18vw]">
-          {chrome.storeName}
+        <p
+          data-reveal="split"
+          className="display [mask-image:linear-gradient(to_bottom,black_35%,transparent_105%)] pt-[0.06em] text-center text-[22vw] leading-[0.82] tracking-tightest text-foreground/[0.11] select-none lg:text-[19vw]"
+        >
+          <SplitText text={chrome.storeName} by="chars" maskClassName="pb-0" />
         </p>
       </div>
 
@@ -94,6 +107,6 @@ export async function SiteFooter({ chrome }: { chrome: StoreChrome }) {
           <p className="eyebrow">{chrome.footerCopy.bottomLine}</p>
         ) : null}
       </Container>
-    </footer>
+    </RevealScope>
   );
 }

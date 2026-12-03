@@ -18,6 +18,10 @@ function isActive(pathname: string, href: string) {
   return pathname === path || (path !== "/" && pathname.startsWith(`${path}/`));
 }
 
+/** Staggered CSS entrance for mega-panel contents (`backwards`: no layout cost). */
+const riseClass = "motion-safe:animate-rise";
+const riseDelay = (index: number) => ({ animationDelay: `${60 + index * 45}ms` });
+
 function CollectionTile({
   collection,
   onNavigate,
@@ -116,8 +120,12 @@ function DesktopNavMenu({ items, collections, pathname }: DesktopNavProps & { pa
                   <div className="flex flex-col gap-6">
                     <p className="eyebrow text-muted-foreground">{item.label}</p>
                     <ul className="space-y-1">
-                      {item.children.map((child) => (
-                        <li key={child.href + child.label}>
+                      {item.children.map((child, childIndex) => (
+                        <li
+                          key={child.href + child.label}
+                          className={riseClass}
+                          style={riseDelay(childIndex)}
+                        >
                           <NavigationMenu.Link asChild active={isActive(pathname, child.href)}>
                             <Link
                               href={child.href}
@@ -151,7 +159,11 @@ function DesktopNavMenu({ items, collections, pathname }: DesktopNavProps & { pa
                       )}
                     >
                       {collections.map((collection, index) => (
-                        <li key={collection.slug} className={cn(index === 2 && "hidden xl:block")}>
+                        <li
+                          key={collection.slug}
+                          className={cn(riseClass, index === 2 && "hidden xl:block")}
+                          style={riseDelay(item.children.length + index)}
+                        >
                           <CollectionTile collection={collection} onNavigate={close} />
                         </li>
                       ))}

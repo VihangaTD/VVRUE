@@ -1,3 +1,4 @@
+import { ScrollTriggerSync } from "@/components/animations/gsap/scroll-trigger-sync";
 import { SkipLink } from "@/components/shared/skip-link";
 import { AnnouncementBar } from "@/components/store/header/announcement-bar";
 import { SiteHeader } from "@/components/store/header/site-header";
@@ -19,6 +20,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       </main>
       <SiteFooter chrome={chrome} />
       <WishlistHydrator />
+      <ScrollTriggerSync />
       {chrome.previewing ? <PreviewBar /> : null}
     </>
   );
